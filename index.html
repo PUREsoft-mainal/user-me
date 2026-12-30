@@ -173,7 +173,10 @@
             const fId = p.mediaUrl.match(/[-\w]{25,}/);
             mediaHtml = fId ? `<div class="media-box"><iframe src="https://drive.google.` + `com/file/d/${fId[0]}/preview" width="100%" height="300" style="border:none; border-radius:10px;"></iframe></div>` : "";
           } else {
-            mediaHtml = `<div class="media-box"><img src="${fixDriveUrl(p.mediaUrl)}" alt="صورة المنتج"></div>`;
+          const urls = p.mediaUrl.split("\n").map(u => u.trim()).filter(Boolean);
+          mediaHtml = `<div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:6px;">` +
+            urls.map(u => `<img src="${fixDriveUrl(u)}" style="max-height:280px; border-radius:8px; flex-shrink:0;" alt="صورة المنتج">`).join("") +
+            `</div>`;
           }
         }
 
