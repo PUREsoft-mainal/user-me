@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منتجات وعروض المصنع</title>
+  <style>
+    :root { --primary: #0f172a; --accent: #eab308; --bg: #f8fafc; --success: #16a34a; --border: #e2e8f0; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1e293b; padding-bottom: 40px; }
+
+    header { background: var(--primary); color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { height: 50px; width: auto; border-radius: 8px; background: white; padding: 2px; }
+    .brand h1 { font-size: 1.15rem; margin: 0; color: var(--accent); }
+    .user-badge { background: #1e293b; border: 1px solid #334155; padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; color: #cbd5e1; text-align: left; }
+
+    .container { max-width: 650px; margin: 20px auto; padding: 0 15px; }
+    .card { background: white; border-radius: 14px; padding: 18px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+
+    .login-box { text-align: center; padding: 30px 20px; margin-top: 30px; }
+    .login-box img { height: 80px; margin-bottom: 15px; }
+    input[type="text"], input[type="tel"], input[type="number"] { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+    .btn-primary { width: 100%; background: var(--primary); color: var(--accent); border: none; padding: 13px; border-radius: 8px; font-size: 1.05rem; font-weight: bold; cursor: pointer; margin-top: 8px; }
+
+    .media-box img, .media-box video { width: 100%; max-height: 360px; object-fit: cover; border-radius: 10px; background: #000; display: block; margin-bottom: 12px; }
+    .prod-desc { font-size: 1.05rem; line-height: 1.6; white-space: pre-line; margin: 10px 0; }
+    .prod-date { font-size: 0.8rem; color: #64748b; margin-bottom: 12px; display: block; }
+
+    .actions-bar { display: flex; gap: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .btn-like { flex: 1; background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+    .btn-order { flex: 2; background: var(--success); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem; }
+
+    .comments-sec { margin-top: 14px; background: #f1f5f9; padding: 12px; border-radius: 10px; }
+    .comment-item { background: white; padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.9rem; border-right: 3px solid var(--accent); }
+    .comment-author { font-weight: bold; font-size: 0.8rem; color: #475569; margin-bottom: 3px; }
+    .comment-form { display: flex; gap: 6px; margin-top: 8px; }
+    .comment-form input { margin: 0; padding: 9px; font-size: 0.9rem; }
+    .comment-form button { background: var(--primary); color: white; border: none; padding: 0 16px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 200; padding: 20px 15px; }
+    .modal-content { background: white; max-width: 450px; margin: 40px auto; border-radius: 14px; padding: 20px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .close-btn { background: #e2e8f0; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="لوجو المصنع">
+      <h1>منتجات المصنع</h1>
+    </div>
+    <div id="userInfoBadge" class="user-badge" style="display:none;"></div>
+  </header>
+
+  <div class="container">
+    <div id="loginView" class="card login-box">
+      <img src="logo.png" alt="لوجو المصنع">
+      <h2>مرحباً بك في معرض منتجاتنا</h2>
+      <p style="color:#64748b; font-size:0.95rem;">أدخل اسمك للدخول الفوري وتصفح المنتجات وإرسال الطلبات (بدون كلمة مرور)</p>
+      <input type="text" id="clientNameInput" placeholder="اكتب اسمك الكريم هنا...">
+      <button class="btn-primary" onclick="enterStore()">دخول وعرض المنتجات</button>
+    </div>
+
+    <div id="storeView" style="display:none;">
+      <div id="productsFeed">جاري تحميل المنتجات والعروض...</div>
+    </div>
+  </div>
+
+  <div id="orderModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="margin:0;">إرسال طلب شراء</h3>
+        <button class="close-btn" onclick="closeOrderModal()">✕</button>
+      </div>
+      <p id="selectedProdTitle" style="font-weight:bold; color:#0f172a; background:#f1f5f9; padding:8px; border-radius:6px; font-size:0.9rem;"></p>
+      
+      <label>الكمية المطلوبة (بالكرتونة / الطن / العبوة):</label>
+      <input type="text" id="orderQty" placeholder="مثال: 50 كرتونة أو 2 طن">
+      
+      <label>رقم الهاتف للتواصل:</label>
+      <input type="tel" id="orderPhone" placeholder="أدخل رقم الموبايل أو الواتساب">
+      
+      <button id="submitOrderBtn" class="btn-order" style="width:100%; margin-top:12px; padding:13px;" onclick="submitOrder()">تأكيد وإرسال الطلب</button>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://google.com";
+    let currentUser = "";
+    let deviceID = "";
+    let currentOrderProduct = "";
+
+    function getDeviceFingerprint() {
+      let savedId = localStorage.getItem("factory_device_id");
+      if (savedId) return savedId;
+      
+      const raw = [
+        navigator.userAgent,
+        screen.width + "x" + screen.height,
+        navigator.language,
+        new Date().getTimezoneOffset()
+      ].join("|");
+      
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+        hash |= 0;
+      }
+      const newId = "DEV-" + Math.abs(hash).toString(36).toUpperCase() + "-" + Math.floor(100 + Math.random() * 900);
+      localStorage.setItem("factory_device_id", newId);
+      return newId;
+    }
+
+    window.onload = () => {
+      deviceID = getDeviceFingerprint();
+      const savedName = localStorage.getItem("factory_client_name");
+      if (savedName) {
+        currentUser = savedName;
+        showStore();
+      }
+    };
+
+    function enterStore() {
+      const name = document.getElementById("clientNameInput").value.trim();
+      if (!name) {
+        alert("يرجى كتابة اسمك أولاً للدخول.");
+        return;
+      }
+      currentUser = name;
+      localStorage.setItem("factory_client_name", name);
+      showStore();
+    }
+
+    function showStore() {
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("storeView").style.display = "block";
+      const badge = document.getElementById("userInfoBadge");
+      badge.style.display = "block";
+      badge.innerHTML = `<strong>${currentUser}</strong><br><span style="font-size:0.7rem; color:#eab308;">ID: ${deviceID}</span>`;
+      loadStoreData();
+    }
+
+    async function loadStoreData() {
+      try {
+        const res = await fetch(`${SCRIPT_URL}?app=store`);
+        const data = await res.json();
+        renderFeed(data.products || [], data.comments || []);
+      } catch (e) {
+        document.getElementById("productsFeed").innerText = "تعذر تحميل المنتجات، تأكد من الاتصال بالإنترنت.";
+      }
+    }
+
+    function renderFeed(products, comments) {
+      const feed = document.getElementById("productsFeed");
+      if (products.length === 0) {
+        feed.innerHTML = "<div class='card' style='text-align:center;'>لا توجد منتجات معروضة حالياً.</div>";
+        return;
+      }
+
+      feed.innerHTML = products.map(p => {
+        let mediaHtml = "";
+        if (p.mediaUrl) {
+          if (p.mediaType && p.mediaType.includes("video")) {
+            mediaHtml = `<div class="media-box"><video src="${p.mediaUrl}" controls playsinline></video></div>`;
+          } else {
+            mediaHtml = `<div class="media-box"><img src="${p.mediaUrl}" alt="صورة المنتج"></div>`;
+          }
+        }
+
+        const prodComments = comments.filter(c => c.productId === p.id);
+        const commentsHtml = prodComments.map(c => `
+          <div class="comment-item">
+            <div class="comment-author">${c.client}</div>
+            <div>${c.text}</div>
+          </div>
+        `).join("");
+
+        const safeDesc = p.description.replace(/'/g, "\\'").replace(/\n/g, " ");
+
+        return `
+          <div class="card">
+            ${mediaHtml}
+            <p class="prod-desc">${p.description}</p>
+            <span class="prod-date">📅 نُشر في: ${p.date}</span>
+            
+            <div class="actions-bar">
+              <button class="btn-like" onclick="likeProduct('${p.id}', this)">❤️ أعجبني (${p.likes || 0})</button>
+              <button class="btn-order" onclick="openOrderModal('${safeDesc}')">🛒 اطلب الآن</button>
+            </div>
+
+            <div class="comments-sec">
+              <div style="font-size:0.85rem; font-weight:bold; margin-bottom:8px;">💬 التعليقات (${prodComments.length}):</div>
+              <div id="com-list-${p.id}">${commentsHtml}</div>
+              <div class="comment-form">
+                <input type="text" id="com-input-${p.id}" placeholder="اكتب تعليقك أو استفسارك...">
+                <button onclick="addComment('${p.id}')">إرسال</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function likeProduct(productId, btn) {
+      if (localStorage.getItem("liked_" + productId)) {
+        alert("لقد سجلت إعجابك بهذا المنتج مسبقاً.");
+        return;
+      }
+      localStorage.setItem("liked_" + productId, "1");
+      btn.innerText = "❤️ جاري التسجيل...";
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ app: "store", action: "likeProduct", productId: productId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        btn.innerText = `❤️ أعجبني (${data.likes})`;
+      }
+    }
+
+    async function addComment(productId) {
+      const input = document.getElementById(`com-input-${productId}`);
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+
+      const list = document.getElementById(`com-list-${productId}`);
+      list.innerHTML += `
+        <div class="comment-item">
+          <div class="comment-author">${currentUser} [ID: ${deviceID}]</div>
+          <div>${text}</div>
+        </div>
+      `;
+
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          app: "store",
+          action: "addComment",
+          productId: productId,
+          clientName: currentUser,
+          deviceID: deviceID,
+          comment: text
+        })
+      });
+    }
+
+    function openOrderModal(prodDesc) {
+      currentOrderProduct = prodDesc.substring(0, 80);
+      document.getElementById("selectedProdTitle").innerText = "المنتج: " + currentOrderProduct;
+      document.getElementById("orderModal").style.display = "block";
+    }
+
+    function closeOrderModal() {
+      document.getElementById("orderModal").style.display = "none";
+    }
+
+    async function submitOrder() {
+      const qty = document.getElementById("orderQty").value.trim();
+      const phone = document.getElementById("orderPhone").value.trim();
+      const btn = document.getElementById("submitOrderBtn");
+
+      if (!qty || !phone) {
+        alert("يرجى إدخال الكمية المطلوبة ورقم الهاتف للتواصل.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "جاري إرسال الطلب...";
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            app: "store",
+            action: "addOrder",
+            clientName: currentUser,
+            deviceID: deviceID,
+            productDesc: currentOrderProduct,
+            quantity: qty,
+            phone: phone
+          })
+        });
+        const result = await res.json();
+        if (result.success) {
+          alert("✅ تم إرسال طلبك بنجاح! سيتواصل معك فريق مبيعات المصنع قريباً.");
+          document.getElementById("orderQty").value = "";
+          closeOrderModal();
+        }
+      } catch (e) {
+        alert("حدث خطأ أثناء إرسال الطلب، حاول مرة أخرى.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "تأكيد وإرسال الطلب";
+      }
+    }
+  </script>
+</body>
+</html>
