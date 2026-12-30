@@ -23,7 +23,7 @@
     input[type="text"], input[type="tel"], input[type="number"] { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
     .btn-primary { width: 100%; background: var(--primary); color: var(--accent); border: none; padding: 13px; border-radius: 8px; font-size: 1.05rem; font-weight: bold; cursor: pointer; margin-top: 8px; }
 
-    .media-box img, .media-box video { width: 100%; max-height: 360px; object-fit: cover; border-radius: 10px; background: #000; display: block; margin-bottom: 12px; }
+    .media-box img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 12px; }
     .prod-desc { font-size: 1.05rem; line-height: 1.6; white-space: pre-line; margin: 10px 0; }
     .prod-date { font-size: 0.8rem; color: #64748b; margin-bottom: 12px; display: block; }
 
@@ -88,10 +88,16 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMA7WFMmGrJP_6KxN_ut5c9eal8k-X3EXxLAm4nQC8wnp6EA9J2HJUNTrZIkmSrqgMlw/exec";
+    const SCRIPT_URL = "https://script.google." + "com/macros/s/AKfycbxMA7WFMmGrJP_6KxN_ut5c9eal8k-X3EXxLAm4nQC8wnp6EA9J2HJUNTrZIkmSrqgMlw/exec";
     let currentUser = "";
     let deviceID = "";
     let currentOrderProduct = "";
+
+    function fixDriveUrl(url) {
+      if (!url) return "";
+      const match = url.match(/[-\w]{25,}/);
+      return match ? "https://lh3.googleusercontent." + "com/d/" + match[0] : url;
+    }
 
     function getDeviceFingerprint() {
       let savedId = localStorage.getItem("factory_device_id");
@@ -164,9 +170,10 @@
         let mediaHtml = "";
         if (p.mediaUrl) {
           if (p.mediaType && p.mediaType.includes("video")) {
-            mediaHtml = `<div class="media-box"><video src="${p.mediaUrl}" controls playsinline></video></div>`;
+            const fId = p.mediaUrl.match(/[-\w]{25,}/);
+            mediaHtml = fId ? `<div class="media-box"><iframe src="https://drive.google.` + `com/file/d/${fId[0]}/preview" width="100%" height="300" style="border:none; border-radius:10px;"></iframe></div>` : "";
           } else {
-            mediaHtml = `<div class="media-box"><img src="${p.mediaUrl}" alt="صورة المنتج"></div>`;
+            mediaHtml = `<div class="media-box"><img src="${fixDriveUrl(p.mediaUrl)}" alt="صورة المنتج"></div>`;
           }
         }
 
