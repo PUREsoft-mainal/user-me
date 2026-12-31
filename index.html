@@ -195,7 +195,7 @@
                 ${hasMulti ? `<button type="button" class="slider-btn next" onclick="slideMedia('${p.id}', -1)">❮</button>` : ""}
               </div>`;
           }
-
+        } 
         const prodComments = comments.filter(c => c.productId === p.id);
         const commentsHtml = prodComments.map(c => `
           <div class="comment-item">
